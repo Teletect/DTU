@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teletect Timer Installer</title>
+<meta name="description" content="Install or update the Teletect Darkroom Timer firmware over USB from Chrome or Edge.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #f6f4f1;
+    --panel: #ffffff;
+    --ink: #1c1a19;
+    --muted: #6b6562;
+    --line: #e2ddd8;
+    --accent: #b3261e;
+    --accent-ink: #ffffff;
+    --note: #fbf1ef;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121010;
+      --panel: #1c1919;
+      --ink: #eeeae7;
+      --muted: #a39b97;
+      --line: #322c2b;
+      --accent: #e0483d;
+      --accent-ink: #ffffff;
+      --note: #2a1c1a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121010; --panel: #1c1919; --ink: #eeeae7; --muted: #a39b97;
+    --line: #322c2b; --accent: #e0483d; --accent-ink: #ffffff; --note: #2a1c1a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 16px 64px; }
+  .brand { font-size: 13px; font-weight: 700; letter-spacing: .22em; color: var(--accent); margin: 0 0 6px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 28px; font-variant-numeric: tabular-nums; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .install { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .install p { margin: 0; color: var(--muted); font-size: 14px; flex: 1 1 220px; }
+  esp-web-install-button {
+    --esp-tools-button-color: var(--accent);
+    --esp-tools-button-text-color: var(--accent-ink);
+    --esp-tools-button-border-radius: 8px;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .warn { background: var(--note); border-radius: 8px; padding: 14px 16px; margin: 0; font-size: 15px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  ol, ul { margin: 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--muted); }
+  a { color: var(--accent); }
+  code { font: 14px ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">TELETECT</p>
+  <h1>Darkroom Timer firmware</h1>
+  <p class="meta">Version 0.7.2 · 2026-12-04 · 914 KB</p>
+
+  <section class="card install">
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="btn">Install 0.7.2</button>
+      <p slot="unsupported" class="warn">This browser cannot reach USB devices. Open this page in Chrome or Edge on a Windows, Mac, Linux or ChromeOS computer.</p>
+      <p slot="not-allowed" class="warn">Installing needs a secure page. Open this page over https.</p>
+    </esp-web-install-button>
+    <p>Takes about a minute. The timer restarts by itself when it is done.</p>
+  </section>
+
+  <section class="card">
+    <h2>Install or update</h2>
+    <ol>
+      <li>Switch the enlarger and safelight off at the wall, or unplug them from the timer.</li>
+      <li>Connect the timer's USB port to this computer. Use a data cable: some phone cables only charge.</li>
+      <li>Press <b>Install</b> and choose the timer's port. It is usually named <i>USB Serial</i>, <i>CP210x</i> or <i>CH340</i>.</li>
+      <li>When asked whether to erase the device, <b>leave it unticked</b> to keep your profiles, presets and WiFi settings. Tick it only for a first install or a full reset.</li>
+      <li>Wait for <i>Installation complete</i>. The start-up screen shows <code>FW v0.7.2</code>.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>If it does not connect</h2>
+    <ul>
+      <li><b>No port in the list:</b> try another cable or USB socket, then install the USB driver for your board:
+        <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers">CP210x</a> or
+        <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a>.</li>
+      <li><b>Port busy:</b> close other programs using the timer, such as a serial monitor or another browser tab.</li>
+      <li><b>Stuck on connecting:</b> hold the board's <b>BOOT</b> button, press <b>Install</b>, and let go once writing starts.</li>
+      <li><b>Timer blank after a failed install:</b> nothing is lost. Run the installer again.</li>
+    </ul>
+  </section>
+
+  <p class="muted">Installing over USB needs the timer in your hands: it cannot be changed this way over WiFi.</p>
+  <footer>Installer by <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a>.</footer>
+</main>
+</body>
+</html>
