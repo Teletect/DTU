@@ -1,25 +1,25 @@
 {
   "name": "Teletect Darkroom Timer",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32",
       "parts": [
         {
-          "path": "versions/0.7.5/firmware/bootloader.bin",
+          "path": "versions/0.7.6/firmware/bootloader.bin",
           "offset": 4096
         },
         {
-          "path": "versions/0.7.5/firmware/partitions.bin",
+          "path": "versions/0.7.6/firmware/partitions.bin",
           "offset": 32768
         },
         {
-          "path": "versions/0.7.5/firmware/boot_app0.bin",
+          "path": "versions/0.7.6/firmware/boot_app0.bin",
           "offset": 57344
         },
         {
-          "path": "versions/0.7.5/firmware/firmware.bin",
+          "path": "versions/0.7.6/firmware/firmware.bin",
           "offset": 65536
         }
       ]

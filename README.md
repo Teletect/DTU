@@ -2,7 +2,7 @@
 
 Browser installer for the Teletect Darkroom Timer firmware. Open the page in Chrome or Edge, plug the timer in over USB, choose a version and click install. Leave *Erase device* unticked to keep profiles, presets and WiFi settings.
 
-Current firmware: `0.7.5`
+Current firmware: `0.7.6`
 
 Every published version is kept in `versions/<version>/`, and the page lists them newest first with their changelog entries, so an earlier one can be reinstalled if a new release breaks something. `versions.json` is the list the page is built from, `CHANGELOG.md` is the full history, and the top-level `manifest.json` always installs the newest version.
 
