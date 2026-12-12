@@ -72,6 +72,25 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .version { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+  .version label { font-weight: 600; }
+  select {
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    max-width: 100%;
+  }
+  .notes { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 14px; }
+  .notes:empty { display: none; }
+  .log h3 { font-size: 15px; margin: 18px 0 4px; font-variant-numeric: tabular-nums; }
+  .log h3:first-of-type { margin-top: 0; }
+  .log h3 span { color: var(--muted); font-weight: 400; }
+  .log ul { font-size: 15px; }
+  .older { flex: 1 1 100%; }
+  .older[hidden] { display: none; }
   .warn { background: var(--note); border-radius: 8px; padding: 14px 16px; margin: 0; font-size: 15px; }
   h2 { font-size: 18px; margin: 0 0 12px; }
   ol, ul { margin: 0; padding-left: 22px; }
@@ -87,15 +106,23 @@
 <main>
   <p class="brand">TELETECT</p>
   <h1>Darkroom Timer firmware</h1>
-  <p class="meta">Version 0.7.4 · 2026-12-10 · 918 KB</p>
+  <p class="meta" id="meta"></p>
 
-  <section class="card install">
-    <esp-web-install-button manifest="manifest.json">
-      <button slot="activate" class="btn">Install 0.7.4</button>
+  <section class="card">
+    <div class="version">
+      <label for="version">Version</label>
+      <select id="version"></select>
+      <ul class="notes" id="notes"></ul>
+      <p class="warn older" id="older" hidden>This is an older version. Use it if the newest one broke something you rely on; install the newest again once it is fixed.</p>
+    </div>
+    <div class="install">
+    <esp-web-install-button id="installer" manifest="manifest.json">
+      <button slot="activate" class="btn" id="installLabel">Install</button>
       <p slot="unsupported" class="warn">This browser cannot reach USB devices. Open this page in Chrome or Edge on a Windows, Mac, Linux or ChromeOS computer.</p>
       <p slot="not-allowed" class="warn">Installing needs a secure page. Open this page over https.</p>
     </esp-web-install-button>
     <p>Takes about a minute. The timer restarts by itself when it is done.</p>
+    </div>
   </section>
 
   <section class="card">
@@ -105,8 +132,13 @@
       <li>Connect the timer's USB port to this computer. Use a data cable: some phone cables only charge.</li>
       <li>Press <b>Install</b> and choose the timer's port. It is usually named <i>USB Serial</i>, <i>CP210x</i> or <i>CH340</i>.</li>
       <li>When asked whether to erase the device, <b>leave it unticked</b> to keep your profiles, presets and WiFi settings. Tick it only for a first install or a full reset.</li>
-      <li>Wait for <i>Installation complete</i>. The start-up screen shows <code>FW v0.7.4</code>.</li>
+      <li>Wait for <i>Installation complete</i>. The start-up screen shows <code>FW v</code> and the version you chose.</li>
     </ol>
+  </section>
+
+  <section class="card log">
+    <h2>Changelog</h2>
+    <div id="changelog"></div>
   </section>
 
   <section class="card">
@@ -124,5 +156,36 @@
   <p class="muted">Installing over USB needs the timer in your hands: it cannot be changed this way over WiFi.</p>
   <footer>Installer by <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a>.</footer>
 </main>
+<script>
+// Every published version, newest first. Written by build_installer.py.
+const VERSIONS = [{"version": "0.7.5", "date": "2026-12-11", "size": "922 KB", "changes": ["Test strips: new `REVEAL` method for uncovering one strip before each exposure. The add-on times now come first and the long exposure last, so the middle strip lands on the target. The old cumulative method is now called `COVER`.", "Test strips: the main screen counts down the strip Start will run next, and moves on to the next strip as soon as one finishes. The target (the exposure you expect to be right) is edited on its own `Target:` row, and `Strip:` shows the total the current strip ends up with.", "Test strips: pausing shows the time left instead of the target.", "F-stop increments down to 1/16 of a stop: 1/16, 1/12 and 1/8 are new. Offsets reach up to 8 stops either way.", "The selected field on the main screen is now shown inverted instead of blinking. While it is being edited it flashes.", "All blinking is slower (half a second on, half off), so it reads clearly on the LCD."]}, {"version": "0.7.4", "date": "2026-12-10", "size": "918 KB", "changes": ["The darkroom timer is now its own firmware, separate from the film processor."]}, {"version": "0.7.2", "date": "2026-12-06", "size": "914 KB", "changes": ["First version on the browser installer."]}];
+const select = document.getElementById('version');
+for (const [i, v] of VERSIONS.entries()) {
+  const option = document.createElement('option');
+  option.value = v.version;
+  option.textContent = `${v.version}${i === 0 ? ' (newest)' : ''} · ${v.date}`;
+  select.append(option);
+}
+// Changelog text, with `backticks` shown as code.
+function changeHtml(text) {
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+const listHtml = changes => changes.map(c => `<li>${changeHtml(c)}</li>`).join('');
+document.getElementById('changelog').innerHTML = VERSIONS.map(v =>
+  `<h3>${v.version} <span>· ${v.date}</span></h3>` +
+  (v.changes && v.changes.length ? `<ul>${listHtml(v.changes)}</ul>` : '<p class="muted">No notes.</p>')).join('');
+function choose() {
+  const index = Math.max(0, VERSIONS.findIndex(v => v.version === select.value));
+  const v = VERSIONS[index];
+  document.getElementById('installer').setAttribute('manifest', `versions/${v.version}/manifest.json`);
+  document.getElementById('installLabel').textContent = `Install ${v.version}`;
+  document.getElementById('meta').textContent = `Version ${v.version} · ${v.date} · ${v.size}`;
+  document.getElementById('notes').innerHTML = listHtml(v.changes || []);
+  document.getElementById('older').hidden = index === 0;
+}
+select.addEventListener('change', choose);
+choose();
+</script>
 </body>
 </html>
